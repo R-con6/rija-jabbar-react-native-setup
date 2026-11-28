@@ -1,44 +1,48 @@
-/**
- * Sample React Native App
- * https://github.com/facebook/react-native
- *
- * @format
- */
+import React, {useState} from 'react';
+import {View, StatusBar, StyleSheet, Alert} from 'react-native';
+import SignUpScreen from './screens/SignUpScreen';
+import LoginScreen from './screens/LoginScreen';
+import {User} from './types';
 
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
-import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
+const App = () => {
+  // Which screen is showing. Starts on 'signup' (as required).
+  const [screen, setScreen] = useState<'signup' | 'login'>('signup');
 
-function App() {
-  const isDarkMode = useColorScheme() === 'dark';
+  // The array of user objects. Holds many users.
+  const [users, setUsers] = useState<User[]>([]);
 
-  return (
-    <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <AppContent />
-    </SafeAreaProvider>
-  );
-}
-
-function AppContent() {
-  const safeAreaInsets = useSafeAreaInsets();
+  const handleRegister = (newUser: User) => {
+    const alreadyExists = users.some(
+      u => u.email.toLowerCase() === newUser.email.toLowerCase(),
+    );
+    if (alreadyExists) {
+      Alert.alert('This email is already registered');
+      return;
+    }
+    setUsers([...users, newUser]); // add the new user to the array
+    setScreen('login'); // show Login automatically
+  };
 
   return (
     <View style={styles.container}>
-      <NewAppScreen
-        templateFileName="App.tsx"
-        safeAreaInsets={safeAreaInsets}
-      />
+      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+      {screen === 'signup' ? (
+        <SignUpScreen
+          onRegister={handleRegister}
+          onGoToLogin={() => setScreen('login')}
+        />
+      ) : (
+        <LoginScreen users={users} onGoToSignUp={() => setScreen('signup')} />
+      )}
     </View>
   );
-}
+};
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: '#FFFFFF',
+    paddingTop: StatusBar.currentHeight ?? 0,
   },
 });
 
